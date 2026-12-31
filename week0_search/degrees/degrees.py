@@ -91,9 +91,36 @@ def shortest_path(source, target):
 
     If no possible path, returns None.
     """
+    start = Node(state=source, parent=None, action=None)
+    frontier = QueueFrontier()
+    frontier.add(start)
+    explored = set()
 
-    # TODO
-    raise NotImplementedError
+    while True:
+        # Nobody left to visit: no path exists
+        if frontier.empty():
+            return None
+
+        # Visit the next person in the queue
+        node = frontier.remove()
+
+        # Found the target: walk back to the source
+        if node.state == target:
+            trail = []
+            while node.parent is not None:
+                trail.append((node.action, node.state))
+                node = node.parent
+            trail.reverse()
+            return trail
+
+        # Remember that we visited this person
+        explored.add(node.state)
+
+        # Queue every neighbor we haven't seen yet
+        for movie_id, person_id in neighbors_for_person(node.state):
+            if not frontier.contains_state(person_id) and person_id not in explored:
+                child = Node(state=person_id, parent=node, action=movie_id)
+                frontier.add(child)
 
 
 def person_id_for_name(name):
